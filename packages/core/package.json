@@ -1,0 +1,30 @@
+{
+  "name": "@gonext/core",
+  "version": "0.1.0",
+  "description": "Zero-config durable workflows, step chaining, and runtime acceleration for Next.js & Node.js",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./next": {
+      "import": "./dist/next.mjs",
+      "require": "./dist/next.js",
+      "types": "./dist/next.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup index.ts next.ts --format cjs,esm --dts --clean"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0"
+  }
+}

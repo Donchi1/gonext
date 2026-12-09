@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>goNext Local Inspector</title>
+  <style>
+    body { background: #09090b; color: #fafafa; font-family: monospace; padding: 24px; max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #27272a; padding-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .card { background: #121215; border: 1px solid #27272a; border-radius: 8px; padding: 16px; }
+    .label { font-size: 12px; color: #a1a1aa; margin-bottom: 6px; }
+    .val { font-size: 24px; font-weight: 700; color: #10b981; }
+    table { width: 100%; border-collapse: collapse; background: #121215; border: 1px solid #27272a; margin-bottom: 24px; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid #27272a; text-align: left; font-size: 13px; }
+    th { color: #a1a1aa; background: #18181b; }
+    button { background: #10b981; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>⚡ goNext Local Runtime</strong> <span style="color:#a1a1aa">(:3000)</span></div>
+    <button onclick="burst()">⚡ Simulate 25 Concurrent Requests</button>
+  </header>
+
+  <div class="grid">
+    <div class="card"><div class="label">AVG GONEXT LATENCY</div><div class="val" id="lat">—</div></div>
+    <div class="card"><div class="label">DETECTED ROUTES</div><div class="val" id="cnt">0</div></div>
+    <div class="card"><div class="label">RUNTIME STATUS</div><div class="val">ONLINE</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Endpoint Path</th><th>Source File</th><th>Runtime</th><th>Durable</th></tr></thead>
+    <tbody id="r"></tbody>
+  </table>
+
+  <table>
+    <thead><tr><th>Time</th><th>Method</th><th>Path</th><th>Engine</th><th>Latency</th></tr></thead>
+    <tbody id="l"></tbody>
+  </table>
+
+  <script>
+    async function load() {
+      const res = await fetch('/_gonext/api/stats');
+      const d = await res.json();
+      document.getElementById('cnt').textContent = d.routes.length;
+      const gn = d.logs.filter(x => x.runtime.startsWith('goNext'));
+      document.getElementById('lat').textContent = gn.length
+        ? (gn.reduce((a, b) => a + b.latencyMs, 0) / gn.length).toFixed(2) + ' ms'
+        : '—';
+      document.getElementById('r').innerHTML = d.routes.map(x =>
+        `<tr><td>${x.urlPath}</td><td>${x.sourceFile}</td><td>${x.runtime}</td><td>${x.durable ? 'Yes' : 'No'}</td></tr>`
+      ).join('');
+      document.getElementById('l').innerHTML = d.logs.map(x =>
+        `<tr><td>${x.timestamp}</td><td>${x.method}</td><td>${x.path}</td><td>${x.runtime}</td><td style="color:#10b981">${x.latencyMs.toFixed(2)} ms</td></tr>`
+      ).join('');
+    }
+    async function burst() {
+      const endpoints = ['/api/stream', '/api/bid', '/api/verify'];
+      const calls = Array.from({ length: 30 }, (_, i) =>
+    fetch(endpoints[i % endpoints.length], {
+      method: 'POST',
+      body: JSON.stringify({ bid: 100 + i }),
+    })
+  );
+  await Promise.all(calls);
+  load();
+}
+    setInterval(load, 600);
+    load();
+  </script>
+</body>
+</html>

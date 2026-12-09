@@ -1,0 +1,9 @@
+{
+  "name": "create-gonext-app",
+  "version": "0.1.0",
+  "description": "Scaffold a Next.js + goNext polyglot & durable workflow app in seconds",
+  "license": "MIT",
+  "bin": {
+    "create-gonext-app": "./index.js"
+  }
+}

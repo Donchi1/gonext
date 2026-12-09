@@ -1,0 +1,12 @@
+{
+  "resource": {
+    "gonext_realtime_room_default": {
+      "max_connections": 10000,
+      "path": "/ws/auction/:id"
+    },
+    "upstash_redis_default": {
+      "eviction": "none",
+      "tls": true
+    }
+  }
+}
