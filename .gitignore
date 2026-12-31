@@ -1,6 +1,5 @@
 node_modules/
 .gonext/
 dist/
-gonext
 gonext-controlplane
 *.sh
