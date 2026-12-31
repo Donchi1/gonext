@@ -1,0 +1,2 @@
+Create a live websocket room at /ws/auction/:id that handles 10,000 bidders.
+Add a fast redis key-value store called auction-locks that never evicts keys.
