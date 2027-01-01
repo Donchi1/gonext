@@ -1,0 +1,5 @@
+node_modules/
+.gonext/
+dist/
+gonext-controlplane
+*.sh
